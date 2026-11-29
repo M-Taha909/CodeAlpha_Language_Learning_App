@@ -22,9 +22,9 @@ The platform provides dual-engine audio pronunciation, an interactive flashcard 
   - Phonetic readings (Pinyin for Chinese, Romaji for Japanese, Revised Romanization for Korean)
   - Accurate English translation
   - Contextual example sentences
-- Dual-engine audio pronunciation player:
-  - Streams native audio directly for accurate pronunciation across all devices.
-  - Automatic fallback to browser SpeechSynthesis engine if offline.
+- Audio pronunciation player:
+  - Bundled library of 150 offline native audio clips for instant pronunciation without internet connectivity.
+  - Automatic fallback to browser SpeechSynthesis engine.
 - Interactive Study Modes:
   - Flashcard Deck View: Reveal meaning toggle, previous/next card navigation, and "Mark Mastered" tracking.
   - Full Dictionary View: Collapsible directory with search filter across scripts, readings, and translations.
@@ -44,6 +44,7 @@ The platform provides dual-engine audio pronunciation, an interactive flashcard 
 CodeAlpha_LanguageLearningApp/
 ├── .github/workflows/
 │   └── build-apk.yml     # Automated offline APK build workflow
+├── audio/                # 150 offline native pronunciation audio files
 ├── index.html            # App frame, study views, quiz screens, and navigation
 ├── style.css             # Mobile layout styling, card layouts, and bottom navigation
 ├── script.js             # Curriculum database (150 terms), audio engine, and quiz logic
