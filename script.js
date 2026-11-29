@@ -255,7 +255,7 @@ function savePersistedData() {
 
 let currentAudio = null;
 
-function speakText(text, langCode, triggerBtn = null) {
+function speakText(text, langCode, triggerBtn = null, explicitId = null) {
     if (triggerBtn) {
         const originalText = triggerBtn.textContent;
         triggerBtn.textContent = "Playing...";
@@ -272,15 +272,24 @@ function speakText(text, langCode, triggerBtn = null) {
             currentAudio.currentTime = 0;
         }
 
-        const encoded = encodeURIComponent(text);
-        const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${langCode}&q=${encoded}`;
-        currentAudio = new Audio(audioUrl);
+        let itemId = explicitId;
+        if (!itemId && languageDatabase[currentLanguage]) {
+            const match = languageDatabase[currentLanguage].items.find(i => i.word === text);
+            if (match) {
+                itemId = match.id;
+            }
+        }
 
-        const playPromise = currentAudio.play();
-        if (playPromise !== undefined) {
-            playPromise.catch((err) => {
-                fallbackSpeechSynthesis(text, langCode);
-            });
+        if (itemId) {
+            currentAudio = new Audio(`audio/${itemId}.mp3`);
+            const playPromise = currentAudio.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {
+                    fallbackSpeechSynthesis(text, langCode);
+                });
+            }
+        } else {
+            fallbackSpeechSynthesis(text, langCode);
         }
     } catch (e) {
         fallbackSpeechSynthesis(text, langCode);
@@ -424,7 +433,7 @@ function renderDictionaryList() {
 
         const listenBtn = row.querySelector(".dict-listen-btn");
         listenBtn.addEventListener("click", () => {
-            speakText(item.word, languageDatabase[currentLanguage].code, listenBtn);
+            speakText(item.word, languageDatabase[currentLanguage].code, listenBtn, item.id);
         });
 
         row.querySelector(".dict-master-btn").addEventListener("click", () => {
@@ -462,7 +471,7 @@ toggleMeaningBtn.addEventListener("click", () => {
 audioPronounceBtn.addEventListener("click", () => {
     if (filteredItems.length === 0) return;
     const item = filteredItems[currentCardIndex];
-    speakText(item.word, languageDatabase[currentLanguage].code, audioPronounceBtn);
+    speakText(item.word, languageDatabase[currentLanguage].code, audioPronounceBtn, item.id);
 });
 
 studyPrevBtn.addEventListener("click", () => {
@@ -551,7 +560,7 @@ function renderQuizQuestion() {
     quizPhoneticHint.textContent = item.reading;
 
     quizPronounceBtn.onclick = () => {
-        speakText(item.word, languageDatabase[currentLanguage].code, quizPronounceBtn);
+        speakText(item.word, languageDatabase[currentLanguage].code, quizPronounceBtn, item.id);
     };
 
     const allItems = languageDatabase[currentLanguage].items;
