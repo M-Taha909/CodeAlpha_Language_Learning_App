@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Language Learning App</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="mobile-app-frame">
+        <header class="app-bar">
+            <div class="app-bar-top">
+                <span class="app-title">Language Tutor</span>
+                <select id="language-select" class="lang-dropdown">
+                    <option value="chinese">Chinese (Mandarin)</option>
+                    <option value="japanese">Japanese</option>
+                    <option value="korean">Korean</option>
+                </select>
+            </div>
+
+            <div class="overall-progress-container">
+                <div class="progress-info">
+                    <span id="progress-summary-text">0 of 50 items mastered</span>
+                    <span id="progress-percent-text">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="global-progress-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-body">
+            <section id="view-cards" class="view-panel active">
+                <div class="category-scroll-bar">
+                    <button class="category-chip active" data-cat="all">All</button>
+                    <button class="category-chip" data-cat="greetings">Greetings</button>
+                    <button class="category-chip" data-cat="essentials">Daily Life</button>
+                    <button class="category-chip" data-cat="dining">Food & Dining</button>
+                    <button class="category-chip" data-cat="numbers">Numbers & Time</button>
+                    <button class="category-chip" data-cat="travel">Travel & Directions</button>
+                    <button class="category-chip" data-cat="emergency">Health & Emergency</button>
+                    <button class="category-chip" data-cat="grammar">Grammar</button>
+                </div>
+
+                <div class="search-filter-wrapper">
+                    <input type="text" id="lesson-search" placeholder="Search words, readings, meanings...">
+                </div>
+
+                <div class="card-deck-container" id="study-deck-view">
+                    <div class="flashcard-box" id="flashcard-box">
+                        <div class="flashcard-counter" id="study-counter">Item 1 of 50</div>
+                        <div class="flashcard-main">
+                            <span class="card-badge" id="card-category-badge">Category</span>
+                            <div class="foreign-script" id="card-foreign-text">Foreign Word</div>
+                            <div class="phonetic-reading" id="card-phonetic-text">Reading / Pinyin</div>
+                            <div class="meaning-text" id="card-meaning-text" style="display: none;">English translation</div>
+                            <div class="example-text" id="card-example-text" style="display: none;">Example sentence</div>
+                        </div>
+
+                        <div class="flashcard-controls">
+                            <button id="toggle-meaning-btn" class="btn btn-primary">Reveal Meaning</button>
+                            <button id="audio-pronounce-btn" class="btn btn-secondary">Listen</button>
+                        </div>
+
+                        <div class="flashcard-nav">
+                            <button id="study-prev-btn" class="btn btn-outline">Previous</button>
+                            <button id="study-mastered-btn" class="btn btn-success">Mark Mastered</button>
+                            <button id="study-next-btn" class="btn btn-outline">Next</button>
+                        </div>
+                    </div>
+
+                    <div class="view-mode-toggle">
+                        <button id="switch-to-list-btn" class="btn btn-text">Switch to Full List View</button>
+                    </div>
+
+                    <div id="full-list-view" class="items-list-container" style="display: none;">
+                        <div id="dictionary-list-items" class="dictionary-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-quiz" class="view-panel">
+                <div class="quiz-screen" id="quiz-active-screen">
+                    <div class="quiz-status-bar">
+                        <span id="quiz-q-counter">Question 1 of 10</span>
+                        <span id="quiz-score-indicator">Score: 0</span>
+                    </div>
+
+                    <div class="quiz-prompt-card">
+                        <span class="quiz-label">Select the correct English translation for:</span>
+                        <div class="quiz-foreign-term" id="quiz-foreign-word">Word</div>
+                        <div class="quiz-sub-reading" id="quiz-phonetic-hint">Reading</div>
+                        <button id="quiz-pronounce-btn" class="btn btn-sm btn-secondary">Play Pronunciation</button>
+                    </div>
+
+                    <div class="quiz-choices-group" id="quiz-choices-container"></div>
+
+                    <div class="quiz-feedback-box" id="quiz-feedback-box"></div>
+
+                    <div class="quiz-action-bar">
+                        <button id="quiz-continue-btn" class="btn btn-primary" style="display: none;">Next</button>
+                    </div>
+                </div>
+
+                <div class="quiz-summary-screen" id="quiz-summary-screen" style="display: none;">
+                    <h3>Practice Completed</h3>
+                    <div class="summary-score-circle" id="summary-score-value">8 / 10</div>
+                    <p id="summary-feedback-text">Good performance. Keep up regular practice to reinforce retention.</p>
+                    <div class="summary-actions">
+                        <button id="restart-quiz-btn" class="btn btn-primary">Retake Quiz</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-progress" class="view-panel">
+                <div class="stats-overview">
+                    <div class="metric-card">
+                        <span class="metric-val" id="metric-mastered-count">0</span>
+                        <span class="metric-lbl">Items Mastered</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-val" id="metric-quizzes-count">0</span>
+                        <span class="metric-lbl">Quizzes Taken</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-val" id="metric-avg-score">0%</span>
+                        <span class="metric-lbl">Avg Quiz Score</span>
+                    </div>
+                </div>
+
+                <div class="mastery-breakdown">
+                    <h4>Language Breakdown</h4>
+                    <div class="lang-breakdown-row">
+                        <span>Chinese</span>
+                        <span id="chinese-mastery-count">0 / 50 mastered</span>
+                    </div>
+                    <div class="lang-breakdown-row">
+                        <span>Japanese</span>
+                        <span id="japanese-mastery-count">0 / 50 mastered</span>
+                    </div>
+                    <div class="lang-breakdown-row">
+                        <span>Korean</span>
+                        <span id="korean-mastery-count">0 / 50 mastered</span>
+                    </div>
+                </div>
+
+                <div class="mastered-terms-section">
+                    <h4>Mastered Terms in Selected Language</h4>
+                    <ul id="mastered-items-listing" class="mastered-items-ul"></ul>
+                </div>
+
+                <div class="reset-data-section">
+                    <button id="reset-all-data-btn" class="btn btn-outline-danger">Reset Learning Data</button>
+                </div>
+            </section>
+        </main>
+
+        <nav class="bottom-nav">
+            <button class="nav-button active" data-target="cards">
+                <span class="nav-title">Study</span>
+            </button>
+            <button class="nav-button" data-target="quiz">
+                <span class="nav-title">Quiz</span>
+            </button>
+            <button class="nav-button" data-target="progress">
+                <span class="nav-title">Progress</span>
+            </button>
+        </nav>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
